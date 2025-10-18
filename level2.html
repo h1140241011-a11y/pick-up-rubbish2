@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SDGs性別平權 -情境題</title>
+  <style>
+    :root{
+      --sky:#b8e1ff;--ground:#c9f0b4;--path:#f0deaa;--ink:#0b2940;--panel:rgba(255,255,255,.9);--accent:#0ea5e9;--good:#10b981;--bad:#ef4444;
+      --ride:#5a7db3;--ride2:#6f96c9;--ride3:#88a7d7;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans TC","PingFang TC",Helvetica,Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--sky) 0 48%, var(--ground) 48% 100%)}
+
+    header{position:fixed;inset:12px 12px auto 12px;display:flex;align-items:flex-start;gap:12px;z-index:40}
+    .title{font-weight:900;font-size:clamp(18px,3vw,28px);background:var(--panel);padding:8px 12px;border-radius:12px}
+    .score{margin-left:auto;background:var(--panel);padding:8px 12px;border-radius:12px;font-weight:800}
+
+    .park{position:relative;height:100%;width:100%;overflow:hidden}
+    .hills{position:absolute;left:-10%;right:-10%;top:34%;height:22%;background:radial-gradient(130% 100% at 50% 100%, #8ed091 0%, #a7dea7 60%, transparent 61%);opacity:.7}
+    .path{position:absolute;left:6%;right:6%;top:58%;bottom:6%;background:repeating-linear-gradient( 10deg, var(--path) 0 24px, #f6e9c6 24px 48px );border-radius:30px;filter:brightness(0.98)}
+
+    .ferris{position:absolute; left:10%; top:18%; width:260px; height:260px;}
+    .ferris .ring{position:absolute; inset:0; border-radius:50%; border:6px solid var(--ride); box-shadow:0 0 0 2px rgba(0,0,0,.05)}
+    .ferris .spoke{position:absolute; left:50%; top:50%; width:2px; height:50%; background:var(--ride2); transform-origin:top;}
+    .coaster{position:absolute; right:8%; top:20%; width:360px; height:180px;}
+    .coaster .rail{position:absolute; left:0; right:0; top:60%; height:4px; background:linear-gradient(90deg,var(--ride2),var(--ride3)); border-radius:999px; transform:skewY(-6deg)}
+    .carousel{position:absolute; left:50%; transform:translateX(-50%); top:28%; width:220px; height:160px;}
+    .carousel .roof{position:absolute; left:50%; transform:translateX(-50%); top:0; width:180px; height:60px; background:linear-gradient(#f5a5a5,#fdd1d1); clip-path:polygon(6% 100%, 50% 0, 94% 100%); filter:drop-shadow(0 4px 0 rgba(0,0,0,.08))}
+    .carousel .poles{position:absolute; inset:48px 20px 12px 20px; border:2px solid rgba(0,0,0,.08); border-radius:10px; background:rgba(255,255,255,.4)}
+
+    .flower{position:absolute; width:72px; height:72px; border:none; background:transparent; cursor:pointer; transform:translate(-50%,-50%);} 
+    .flower .petal{position:absolute; left:50%; top:50%; width:24px; height:38px; background:#ffb6c1; border-radius:14px; transform-origin:bottom center}
+    .flower .core{position:absolute; left:50%; top:50%; width:20px; height:20px; background:#ffd166; border-radius:50%; transform:translate(-50%,-50%); box-shadow:0 0 0 2px rgba(0,0,0,.08)}
+    .flower .stem{position:absolute; left:50%; top:60%; width:10px; height:48px; background:#3aa76d; transform:translateX(-50%); border-radius:999px}
+    .flower:hover{filter:brightness(1.05)}
+
+    .modal{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.45); z-index:50}
+    .modal.show{display:flex}
+    .card{background:#fff; color:#0b2940; border-radius:16px; padding:18px; width:min(860px, 94vw); box-shadow:0 20px 60px rgba(0,0,0,.25)}
+    .qtitle{font-weight:900; margin:0 0 8px}
+    .bins{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:10px 0}
+    .bin{min-height:160px; border:2px dashed #cbd5e1; border-radius:12px; padding:10px; background:#f8fafc}
+    .bin.good{border-color: rgba(16,185,129,.5)}
+    .bin.bad{border-color: rgba(239,68,68,.5)}
+    .bin.over{box-shadow:0 0 0 3px rgba(14,165,233,.25) inset}
+    .cards{display:grid; grid-template-columns:repeat(2,minmax(200px,1fr)); gap:10px}
+    @media (max-width:720px){ .cards{grid-template-columns:1fr} }
+
+    .chip{background:#eef2ff; border:1px solid #c7d2fe; color:#111827; padding:8px 10px; border-radius:10px; cursor:grab}
+    .chip.dragging{opacity:.7}
+
+    .actions{display:flex; justify-content:flex-end; gap:8px; margin-top:12px}
+    .btn{border:none; border-radius:10px; padding:8px 12px; font-weight:800; cursor:pointer}
+    .btn.primary{background:var(--accent); color:#fff}
+    .btn.ghost{background:transparent; color:var(--accent); border:1px solid var(--accent)}
+
+    .overlay{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; z-index:60}
+    .overlay.show{display:flex}
+    .result{background:#fff; color:#0b2940; border-radius:18px; padding:22px; width:min(560px,94vw); text-align:center}
+    .result h2{margin:0 0 8px}
+    .badge{display:inline-block; padding:6px 10px; border-radius:999px; font-weight:900;}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">SDGs性別平權 -情境題</div>
+    <div class="score">答對：<span id="right">0</span>/6</div>
+  </header>
+
+  <main class="park">
+    <div class="hills"></div>
+    <div class="path"></div>
+
+    <div class="ferris" aria-hidden="true">
+      <div class="ring"></div>
+      <div class="spoke" style="transform:translate(-50%,-50%) rotate(0deg)"></div>
+      <div class="spoke" style="transform:translate(-50%,-50%) rotate(60deg)"></div>
+      <div class="spoke" style="transform:translate(-50%,-50%) rotate(120deg)"></div>
+      <div class="spoke" style="transform:translate(-50%,-50%) rotate(180deg)"></div>
+      <div class="spoke" style="transform:translate(-50%,-50%) rotate(240deg)"></div>
+      <div class="spoke" style="transform:translate(-50%,-50%) rotate(300deg)"></div>
+    </div>
+
+    <div class="coaster" aria-hidden="true"><div class="rail"></div></div>
+    <div class="carousel" aria-hidden="true"><div class="roof"></div><div class="poles"></div></div>
+
+    <button class="flower" id="f1" aria-label="題組一"></button>
+    <button class="flower" id="f2" aria-label="題組二"></button>
+    <button class="flower" id="f3" aria-label="題組三"></button>
+  </main>
+
+  <div class="modal" id="modal">
+    <div class="card">
+      <h3 class="qtitle" id="qTitle">題組</h3>
+      <div class="bins">
+        <div class="bin good" id="binGood"><b>性別平等 ✅</b></div>
+        <div class="bin bad"  id="binBad"><b>不平等 ⛔</b></div>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div class="actions">
+        <button class="btn ghost" id="close">關閉</button>
+        <button class="btn primary" id="submit">送出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結果：新增「前往第三關」按鈕 -->
+  <div class="overlay" id="finish">
+    <div class="result">
+      <h2 id="rank">你的等級：</h2>
+      <p id="summary">——</p>
+      <div class="actions" style="justify-content:center">
+        <button class="btn ghost" id="retry">再次挑戰</button>
+        <a class="btn primary" id="toLevel3" href="level3.html">前往第三關 ▶</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== 題組：3 組 × 每組 2 題 =====
+    // t: 1 => 性別平等(左)；0 => 不平等(右)
+    const GROUPS = [
+      { title:'題組一：職場', items:[
+        {txt:'以工作價值與績效給薪（同工同酬）', t:1},
+        {txt:'升遷公告限定男性報名', t:0},
+      ]},
+      { title:'題組二：校園', items:[
+        {txt:'提供性騷擾申訴與保護機制', t:1},
+        {txt:'家政課只開給女生', t:0},
+      ]},
+      { title:'題組三：家庭/文化', items:[
+        {txt:'家庭照顧由成員共同分擔', t:1},
+        {txt:'只允許女性請育嬰假', t:0},
+      ]},
+    ];
+
+    const rightSpan = document.getElementById('right');
+    let correct = 0, answered = 0; // 0..6
+    const opened = new Set();
+
+    // 畫花朵
+    function drawFlower(el){
+      el.innerHTML = '';
+      for(let i=0;i<6;i++){
+        const p=document.createElement('div'); p.className='petal'; const ang= i*60; p.style.transform=`translate(-50%,-100%) rotate(${ang}deg)`; el.appendChild(p);
+      }
+      el.appendChild(Object.assign(document.createElement('div'),{className:'core'}));
+      el.appendChild(Object.assign(document.createElement('div'),{className:'stem'}));
+    }
+    const f1=document.getElementById('f1'), f2=document.getElementById('f2'), f3=document.getElementById('f3');
+    [f1,f2,f3].forEach(drawFlower);
+
+    // 隨機下半部位置
+    function rand(min,max){return Math.random()*(max-min)+min}
+    function placeFlowers(){
+      const w=innerWidth,h=innerHeight; const topMin=h*0.62, topMax=h*0.90; const pad=80;
+      [f1,f2,f3].forEach(f=>{ f.style.left = rand(pad, w-pad)+'px'; f.style.top  = rand(topMin, topMax)+'px'; });
+    }
+    placeFlowers(); addEventListener('resize', placeFlowers);
+
+    // 題組互動
+    const modal=document.getElementById('modal');
+    const qTitle=document.getElementById('qTitle');
+    const binGood=document.getElementById('binGood');
+    const binBad =document.getElementById('binBad');
+    const cardsBox=document.getElementById('cards');
+    const btnClose=document.getElementById('close');
+    const btnSubmit=document.getElementById('submit');
+
+    let currentGroup=-1;  // 0/1/2
+    let placed = new Map(); // i -> 'good'|'bad'
+
+    ;[f1,f2,f3].forEach((el,idx)=> el.addEventListener('click', ()=> openGroup(idx)));
+
+    function openGroup(idx){
+      if(opened.has(idx)) return; // 做過不再開
+      currentGroup=idx; placed.clear();
+      const g=GROUPS[idx];
+      qTitle.textContent = g.title + '（請把卡片拖進正確框）';
+      cardsBox.innerHTML='';
+      g.items.forEach((it,i)=>{
+        const c=document.createElement('div'); c.className='chip'; c.draggable=true; c.dataset.i=i; c.textContent=it.txt;
+        c.addEventListener('dragstart', e=>{ c.classList.add('dragging'); e.dataTransfer.setData('text/plain', String(i)); });
+        c.addEventListener('dragend', ()=> c.classList.remove('dragging'));
+        // 觸控：點卡→點框
+        c.addEventListener('click', ()=>{ selected=c; cardsBox.querySelectorAll('.chip').forEach(x=> x.style.outline=''); c.style.outline='2px solid var(--accent)'; });
+        cardsBox.appendChild(c);
+      });
+      modal.classList.add('show');
+    }
+
+    let selected=null;
+    ;[binGood,binBad].forEach(bin=>{
+      bin.addEventListener('dragover', e=>{ e.preventDefault(); bin.classList.add('over'); });
+      bin.addEventListener('dragleave', ()=> bin.classList.remove('over'));
+      bin.addEventListener('drop', e=>{ e.preventDefault(); bin.classList.remove('over'); const i=parseInt(e.dataTransfer.getData('text/plain')); place(i, bin===binGood?'good':'bad'); });
+      bin.addEventListener('click', ()=>{ if(selected){ place(parseInt(selected.dataset.i), bin===binGood?'good':'bad'); selected.style.outline=''; selected=null; } });
+    });
+
+    function place(i, dest){
+      const el=cardsBox.querySelector(`.chip[data-i="${i}"]`); if(!el) return;
+      el.draggable=false; el.style.cursor='default';
+      const wrap=document.createElement('div'); wrap.style.margin='6px 0'; wrap.appendChild(el);
+      (dest==='good'?binGood:binBad).appendChild(wrap);
+      placed.set(i, dest);
+    }
+
+    btnClose.addEventListener('click', ()=>{ modal.classList.remove('show'); });
+
+    btnSubmit.addEventListener('click', ()=>{
+      const g=GROUPS[currentGroup]; if(!g) return;
+      if(placed.size < g.items.length){ alert('還有卡片未分類喔！'); return; }
+      let add=0; placed.forEach((dest, i)=>{ const should = g.items[i].t===1?'good':'bad'; if(dest===should) add++; });
+      correct += add; answered += g.items.length; rightSpan.textContent = correct;
+      opened.add(currentGroup);
+      modal.classList.remove('show');
+      // 完成此花 → 變灰並不可再點
+      const f = [f1,f2,f3][currentGroup]; if(f){ f.style.filter='grayscale(1) opacity(.6)'; f.style.pointerEvents='none'; }
+      currentGroup=-1; placed.clear();
+      if(answered >= 6) showResult();
+    });
+
+    // 結果
+    const finish=document.getElementById('finish');
+    const rank=document.getElementById('rank');
+    const summary=document.getElementById('summary');
+    const retry=document.getElementById('retry');
+
+    function showResult(){
+      let level, desc, color;
+      if(correct <= 3){ level='再加油'; desc='多練習就更穩了！'; color= '#ef4444'; }
+      else if(correct <= 5){ level='進步中'; desc='觀念已經不錯，再接再厲！'; color= '#f59e0b'; }
+      else { level='平權達人'; desc='滿分！前往第三關！'; color= '#10b981'; }
+      rank.innerHTML = `你的等級：<span class="badge" style="background:${color}; color:#04111b">${level}</span>`;
+      summary.textContent = `本關共 6 題，你答對 ${correct} 題。`;
+      finish.classList.add('show');
+    }
+
+    retry.addEventListener('click', ()=> location.reload());
+  </script>
+</body>
+</html>
